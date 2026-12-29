@@ -63,6 +63,24 @@ Track work expenses until your employer pays you back: meeting meals (with a per
 
 On the House tab, **Housemate billing** shows each housemate's share of the month's rent, electricity, water and internet. Each month can have the electricity rate per kWh from the bill (up to 4 decimals); without it, Prudence uses bill ÷ kWh. Set each person's rent split under Housemates & splits (for example 1/2); the month's rent carries over from the previous month when you log a new one. Tap a name to see the computation (for example ₱2,262.63 ÷ 3 = ₱754.21), copy a ready-to-send message, save the statement as an image or PDF to send (on a phone this opens the share sheet for Messenger, Viber or Photos), and mark it paid. Marking paid asks which account the money went into, so that account's balance goes up. A housemate's payment isn't counted as income: it's money back on bills you paid, so it comes off your spending for those bills. Shares marked paid in older versions without an account are listed so you can add them. Splits accept fractions like 1/3, so shares match an exact three-way split.
 
+## Loans and credit cards
+
+When you add a loan, choose the account the money went into and enter the amount you actually received. If fees were taken out, Prudence records the smaller amount in the account and keeps the full loan as your debt. "Paid straight to a seller" records the loan without an account. Editing or deleting the loan updates its account entry too.
+
+On the Accounts tab each account is a tile. For a credit card or credit line, enter its **credit limit** (it's stored as a positive number) to see how much you owe and how much credit is still available.
+
+## House per-day figures
+
+Each electricity and water panel on the House tab shows the average daily cost and average daily use. Each month's bill is divided by the days in its billing period (for example "Sep 16 – Oct 15" is 30 days), or by the calendar month if no period is entered.
+
+## Charts and breakdowns
+
+Tap or click any bar, point, box or chart on the Overview, Daily, Income, House and Accounts tabs to see the numbers behind it: the totals by category or month, and each entry. On the Daily tab, "Show in spending log" takes you to that category's entries.
+
+## Income and categories
+
+The Salary tab is now the **Income** tab. Income types are Salary, 13th month & bonus, Reimbursement, Side income, Cashback, Savings interest and Other income. Subscriptions is an expense category, next to Entertainment.
+
 ## Account registers
 
 Tap any account on the Accounts tab (bank, e-wallet, card, savings or investment) to see every transaction in and out of it, newest first, with the running balance after each one. Switch between all time and the current month, and tap a line to open it. For savings and investments, statement values appear as their own lines.

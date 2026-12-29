@@ -152,6 +152,24 @@ button.row:hover { background: var(--surface-2); }
 
 /* Cards grid (loans, people) */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.acct-tile { display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: left; width: 100%; min-width: 0; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 14px; cursor: pointer; }
+.acct-tile:hover { border-color: var(--line-strong); }
+.acct-tile .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-tile .big { font-size: 1.45rem; font-weight: 500; margin-top: 6px; }
+.acct-tile .m { font-size: 0.8rem; color: var(--muted); }
+.ubar { display: block; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 8px 0 6px; }
+.ubar i { display: block; height: 100%; border-radius: 999px; }
+.ustats.ustats5 { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.acct-cards > .day-head { grid-column: 1 / -1; margin-top: 6px; }
+[data-pick] { cursor: pointer; }
+rect[data-pick]:hover, circle[data-pick]:hover, .tm-cell[data-pick]:hover rect { opacity: 0.8; }
+.bd { display: flex; flex-direction: column; }
+.bd-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 0.92rem; }
+.bd-row > span { min-width: 0; overflow-wrap: anywhere; }
+.bd-row b { white-space: nowrap; font-weight: 500; }
+.bd-tot { border-bottom: 0; font-weight: 600; }
+.bd-d { color: var(--muted); margin-right: 8px; font-size: 0.82rem; }
+.bd-h { margin: 14px 0 4px; }
 .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); min-width: 0; }
 .card .ct { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
 .card h3 { margin: 0; font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
@@ -470,10 +488,10 @@ const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x), 0);
 
 const ACCT_TYPES = { bank: "Bank", ewallet: "E-wallet", cash: "Cash", credit: "Credit card", bnpl: "Credit line / BNPL", savings: "Savings & investments" };
 const ACCT_GROUPS = [["Spending money", ["bank", "ewallet", "cash"]], ["Credit cards & credit lines", ["credit", "bnpl"]], ["Savings & investments", ["savings"]]];
-const DEFAULT_CATS = ["Food", "Groceries", "Dining out", "Transport", "Shopping", "Health", "Personal care", "Entertainment", "Family", "Pets", "Gifts", "Work (reimbursable)", "Other"];
+const DEFAULT_CATS = ["Food", "Groceries", "Dining out", "Transport", "Shopping", "Health", "Personal care", "Entertainment", "Subscriptions", "Family", "Pets", "Gifts", "Work (reimbursable)", "Other"];
 const BILL_CATS = ["Rent", "Utilities", "Internet & phone", "Insurance", "Savings & contributions", "Card payments", "Family", "Subscriptions", "Other bills"];
-const INCOME_CATS = ["Salary", "13th month & bonus", "Reimbursement", "Side income", "Other income"];
-const TABS = [["overview", "Overview"], ["goals", "Goals"], ["daily", "Daily"], ["bills", "Bills"], ["loans", "Loans"], ["salary", "Salary"], ["owed", "Owed to me"], ["reimb", "Reimbursements"], ["house", "House"], ["accounts", "Accounts"]];
+const INCOME_CATS = ["Salary", "13th month & bonus", "Reimbursement", "Side income", "Cashback", "Savings interest", "Other income"];
+const TABS = [["overview", "Overview"], ["daily", "Expenses"], ["salary", "Income"], ["bills", "Bills"], ["loans", "Loans"], ["house", "Home Mgt"], ["owed", "Owed to Me"], ["reimb", "Reimbursements"], ["accounts", "Accounts"], ["goals", "Goals"]];
 
 const DEFAULT_SETTINGS = {
   accounts: [], categories: DEFAULT_CATS.slice(), budgets: {},
@@ -528,7 +546,7 @@ const auth = {
 };
 
 /* ============ Google Sheets + Drive APIs ============ */
-const SCHEMA = {"Transactions": {"sheet": "Transactions", "cols": [["id", "ID", "text"], ["date", "Date", "date"], ["type", "Type", "text"], ["category", "Category", "text"], ["amount", "Amount (PHP)", "money"], ["account", "Account ID", "text"], ["accountName", "Account", "text"], ["to", "To account ID", "text"], ["toName", "To account", "text"], ["note", "Note", "text"], ["linkKind", "Linked to", "text"], ["linkId", "Linked ID", "text"], ["period", "Cutoff", "text"], ["gross", "Gross pay", "money"], ["tax", "Withholding tax", "money"], ["hmo", "HMO", "money"], ["equity", "Coop equity", "money"], ["coop", "Coop loan", "money"], ["tardy", "Tardy & undertime", "money"], ["absent", "Absences", "money"], ["other", "Other deductions", "money"], ["createdAt", "Created", "int"], ["receipts", "Receipts", "text"], ["gsis", "GSIS", "money"], ["hdmf", "Pag-IBIG (HDMF)", "money"], ["phic", "PhilHealth", "money"], ["earn", "Earnings breakdown", "text"]]}, "Bills": {"sheet": "Bills", "cols": [["id", "ID", "text"], ["name", "Bill", "text"], ["amount", "Usual amount (PHP)", "money"], ["cycle", "Cutoff", "text"], ["category", "Category", "text"], ["payTo", "Pays account ID", "text"], ["payToName", "Pays account", "text"], ["active", "Active", "text"]]}, "Loans": {"sheet": "Loans", "cols": [["id", "ID", "text"], ["name", "Loan", "text"], ["lender", "Lender", "text"], ["balance", "Balance (PHP)", "money"], ["asOf", "Balance as of", "date"], ["payment", "Payment each due (PHP)", "money"], ["cycle", "Due on", "text"], ["left", "Payments left", "int"], ["original", "Original total (PHP)", "money"]]}, "Accounts": {"sheet": "Accounts", "cols": [["id", "ID", "text"], ["name", "Account", "text"], ["type", "Type", "text"], ["opening", "Opening balance (PHP)", "money"]]}, "People": {"sheet": "Owed to me", "cols": [["id", "ID", "text"], ["name", "Person", "text"], ["start", "Owed at start (PHP)", "money"], ["startDate", "As of", "date"]]}, "OwedEntries": {"sheet": "Owed history", "cols": [["id", "ID", "text"], ["personId", "Person ID", "text"], ["personName", "Person", "text"], ["d", "Date", "date"], ["k", "Entry", "text"], ["a", "Amount (PHP)", "money"], ["n", "Note", "text"]]}, "Utilities": {"sheet": "Utilities", "cols": [["id", "Month", "month"], ["elec", "Electricity (PHP)", "money"], ["kwh", "kWh", "num"], ["elecFee", "Electricity fee (PHP)", "money"], ["water", "Water (PHP)", "money"], ["cum", "cu.m.", "num"], ["waterFee", "Water fee (PHP)", "money"], ["internet", "Internet (PHP)", "money"], ["paid", "Housemates paid", "text"], ["receipts", "Receipts", "text"], ["elecPeriod", "Electricity period", "text"], ["waterPeriod", "Water period", "text"], ["payBy", "Housemates pay by", "date"], ["rent", "Rent (PHP)", "money"], ["elecRate", "Rate per kWh (PHP)", "num"]]}, "Settings": {"sheet": "Settings", "cols": [["key", "Key", "text"], ["value", "Value", "text"]]}, "Reimb": {"sheet": "Reimbursements", "cols": [["id", "ID", "text"], ["date", "Date", "date"], ["event", "Meeting / event", "text"], ["vendor", "Purchased from", "text"], ["rtype", "Type", "text"], ["amount", "Amount (PHP)", "money"], ["account", "Paid from ID", "text"], ["accountName", "Paid from", "text"], ["headcount", "Headcount", "int"], ["attendees", "Staff attendees", "text"], ["receipts", "Receipts", "text"], ["claimed", "Claimed", "text"], ["claimedDate", "Claimed on", "date"], ["received", "Received (PHP)", "money"], ["toAccount", "Received in ID", "text"], ["toAccountName", "Received in", "text"], ["outcome", "Excess outcome", "text"], ["staffShare", "Each staff share (PHP)", "money"], ["myShare", "My share (PHP)", "money"], ["staffEntries", "Staff charge IDs", "text"]]}, "Values": {"sheet": "Account values", "cols": [["id", "ID", "text"], ["accountId", "Account ID", "text"], ["accountName", "Account", "text"], ["date", "As of", "date"], ["value", "Value (PHP)", "money"], ["note", "Note", "text"]]}, "Premiums": {"sheet": "Premiums", "cols": [["id", "ID", "text"], ["accountId", "Account ID", "text"], ["accountName", "Policy / account", "text"], ["date", "Paid on", "date"], ["amount", "Premium (PHP)", "money"], ["from", "Paid from ID", "text"], ["fromName", "Paid from", "text"], ["note", "Note", "text"]]}, "Shop": {"sheet": "Shopping list", "cols": [["id", "ID", "text"], ["name", "Item", "text"], ["cat", "Category", "text"], ["qty", "Qty", "num"], ["unit", "Unit", "text"], ["est", "Price each (PHP)", "money"], ["store", "Store", "text"], ["need", "On list", "text"], ["cart", "In cart", "text"], ["paid", "Paid (PHP)", "money"], ["lastPrice", "Last price", "money"], ["prevPrice", "Price before", "money"], ["lastDate", "Last bought", "date"], ["lastStore", "Last store", "text"], ["every", "Every (days)", "int"], ["note", "Note", "text"]]}};
+const SCHEMA = {"Transactions": {"sheet": "Transactions", "cols": [["id", "ID", "text"], ["date", "Date", "date"], ["type", "Type", "text"], ["category", "Category", "text"], ["amount", "Amount (PHP)", "money"], ["account", "Account ID", "text"], ["accountName", "Account", "text"], ["to", "To account ID", "text"], ["toName", "To account", "text"], ["note", "Note", "text"], ["linkKind", "Linked to", "text"], ["linkId", "Linked ID", "text"], ["period", "Cutoff", "text"], ["gross", "Gross pay", "money"], ["tax", "Withholding tax", "money"], ["hmo", "HMO", "money"], ["equity", "Coop equity", "money"], ["coop", "Coop loan", "money"], ["tardy", "Tardy & undertime", "money"], ["absent", "Absences", "money"], ["other", "Other deductions", "money"], ["createdAt", "Created", "int"], ["receipts", "Receipts", "text"], ["gsis", "GSIS", "money"], ["hdmf", "Pag-IBIG (HDMF)", "money"], ["phic", "PhilHealth", "money"], ["earn", "Earnings breakdown", "text"]]}, "Bills": {"sheet": "Bills", "cols": [["id", "ID", "text"], ["name", "Bill", "text"], ["amount", "Usual amount (PHP)", "money"], ["cycle", "Cutoff", "text"], ["category", "Category", "text"], ["payTo", "Pays account ID", "text"], ["payToName", "Pays account", "text"], ["active", "Active", "text"]]}, "Loans": {"sheet": "Loans", "cols": [["id", "ID", "text"], ["name", "Loan", "text"], ["lender", "Lender", "text"], ["balance", "Balance (PHP)", "money"], ["asOf", "Balance as of", "date"], ["payment", "Payment each due (PHP)", "money"], ["cycle", "Due on", "text"], ["left", "Payments left", "int"], ["original", "Original total (PHP)", "money"]]}, "Accounts": {"sheet": "Accounts", "cols": [["id", "ID", "text"], ["name", "Account", "text"], ["type", "Type", "text"], ["opening", "Opening balance (PHP)", "money"], ["limit", "Credit limit (PHP)", "money"]]}, "People": {"sheet": "Owed to me", "cols": [["id", "ID", "text"], ["name", "Person", "text"], ["start", "Owed at start (PHP)", "money"], ["startDate", "As of", "date"]]}, "OwedEntries": {"sheet": "Owed history", "cols": [["id", "ID", "text"], ["personId", "Person ID", "text"], ["personName", "Person", "text"], ["d", "Date", "date"], ["k", "Entry", "text"], ["a", "Amount (PHP)", "money"], ["n", "Note", "text"]]}, "Utilities": {"sheet": "Utilities", "cols": [["id", "Month", "month"], ["elec", "Electricity (PHP)", "money"], ["kwh", "kWh", "num"], ["elecFee", "Electricity fee (PHP)", "money"], ["water", "Water (PHP)", "money"], ["cum", "cu.m.", "num"], ["waterFee", "Water fee (PHP)", "money"], ["internet", "Internet (PHP)", "money"], ["paid", "Housemates paid", "text"], ["receipts", "Receipts", "text"], ["elecPeriod", "Electricity period", "text"], ["waterPeriod", "Water period", "text"], ["payBy", "Housemates pay by", "date"], ["rent", "Rent (PHP)", "money"], ["elecRate", "Rate per kWh (PHP)", "num"]]}, "Settings": {"sheet": "Settings", "cols": [["key", "Key", "text"], ["value", "Value", "text"]]}, "Reimb": {"sheet": "Reimbursements", "cols": [["id", "ID", "text"], ["date", "Date", "date"], ["event", "Meeting / event", "text"], ["vendor", "Purchased from", "text"], ["rtype", "Type", "text"], ["amount", "Amount (PHP)", "money"], ["account", "Paid from ID", "text"], ["accountName", "Paid from", "text"], ["headcount", "Headcount", "int"], ["attendees", "Staff attendees", "text"], ["receipts", "Receipts", "text"], ["claimed", "Claimed", "text"], ["claimedDate", "Claimed on", "date"], ["received", "Received (PHP)", "money"], ["toAccount", "Received in ID", "text"], ["toAccountName", "Received in", "text"], ["outcome", "Excess outcome", "text"], ["staffShare", "Each staff share (PHP)", "money"], ["myShare", "My share (PHP)", "money"], ["staffEntries", "Staff charge IDs", "text"]]}, "Values": {"sheet": "Account values", "cols": [["id", "ID", "text"], ["accountId", "Account ID", "text"], ["accountName", "Account", "text"], ["date", "As of", "date"], ["value", "Value (PHP)", "money"], ["note", "Note", "text"]]}, "Premiums": {"sheet": "Premiums", "cols": [["id", "ID", "text"], ["accountId", "Account ID", "text"], ["accountName", "Policy / account", "text"], ["date", "Paid on", "date"], ["amount", "Premium (PHP)", "money"], ["from", "Paid from ID", "text"], ["fromName", "Paid from", "text"], ["note", "Note", "text"]]}, "Shop": {"sheet": "Shopping list", "cols": [["id", "ID", "text"], ["name", "Item", "text"], ["cat", "Category", "text"], ["qty", "Qty", "num"], ["unit", "Unit", "text"], ["est", "Price each (PHP)", "money"], ["store", "Store", "text"], ["need", "On list", "text"], ["cart", "In cart", "text"], ["paid", "Paid (PHP)", "money"], ["lastPrice", "Last price", "money"], ["prevPrice", "Price before", "money"], ["lastDate", "Last bought", "date"], ["lastStore", "Last store", "text"], ["every", "Every (days)", "int"], ["note", "Note", "text"]]}};
 const COLLS = ["txns", "bills", "loans", "people", "utilities", "reimb", "values", "premiums", "shop"];
 const KEYCOL = { Settings: "key", Utilities: "id" };
 const keyOf = (T) => KEYCOL[T] || "id";
@@ -737,9 +755,10 @@ async function uploadReceipt(blob, base) {
 /* app model <-> table rows */
 const model = {
   fromTables(t) {
-    const accounts = (t.Accounts || []).map((r) => ({ id: r.id, name: r.name, type: Object.keys(ACCT_TYPES).find((k) => ACCT_TYPES[k] === r.type) || r.type || "bank", opening: r.opening || 0 }));
+    const accounts = (t.Accounts || []).map((r) => ({ id: r.id, name: r.name, type: Object.keys(ACCT_TYPES).find((k) => ACCT_TYPES[k] === r.type) || r.type || "bank", opening: r.opening || 0, limit: r.limit || 0 }));
     const settings = clone(DEFAULT_SETTINGS); settings.accounts = accounts;
     (t.Settings || []).forEach((r) => { if (SETTING_KEYS.includes(r.key)) { try { settings[r.key] = JSON.parse(r.value); } catch (e) { /* ignore a hand-edited value */ } } });
+    if (Array.isArray(settings.categories) && !settings.categories.includes("Subscriptions")) { const at = settings.categories.indexOf("Entertainment"); settings.categories.splice(at >= 0 ? at + 1 : settings.categories.length, 0, "Subscriptions"); }
     const txns = (t.Transactions || []).map((r) => {
       const o = { id: r.id, date: r.date || todayStr(), type: (r.type || "expense").toLowerCase(), amount: r.amount || 0, account: r.account || "", to: r.to || "", category: r.category || "", note: r.note || "", link: null, createdAt: r.createdAt || 0 };
       if (r.linkKind) o.link = { kind: r.linkKind, id: r.linkId || undefined, period: txtPeriod(r.period) || undefined };
@@ -833,7 +852,7 @@ const store = {
     const prev = Object.assign(clone(DEFAULT_SETTINGS), S.settings || {}); const ops = [];
     SETTING_KEYS.forEach((k) => { if (JSON.stringify(st[k]) !== JSON.stringify(prev[k])) ops.push({ t: "upsert", T: "Settings", row: { key: k, value: JSON.stringify(st[k] === undefined ? null : st[k]) } }); });
     const before = new Map((prev.accounts || []).map((a) => [a.id, a]));
-    (st.accounts || []).forEach((a) => { const b = before.get(a.id); if (!b || JSON.stringify(b) !== JSON.stringify(a)) ops.push({ t: "upsert", T: "Accounts", row: { id: a.id, name: a.name, type: ACCT_TYPES[a.type] || a.type, opening: a.opening } }); before.delete(a.id); });
+    (st.accounts || []).forEach((a) => { const b = before.get(a.id); if (!b || JSON.stringify(b) !== JSON.stringify(a)) ops.push({ t: "upsert", T: "Accounts", row: { id: a.id, name: a.name, type: ACCT_TYPES[a.type] || a.type, opening: a.opening, limit: a.limit || 0 } }); before.delete(a.id); });
     before.forEach((a, id) => ops.push({ t: "delete", T: "Accounts", key: id }));
     S.settings = clone(st); S.settingsExists = true;
     if (ops.length) enqueue(ops); else render();
@@ -1033,6 +1052,34 @@ function niceScale(max, ticks) {
   max = Math.max(max, 1); const raw = max / (ticks || 4); const mag = Math.pow(10, Math.floor(Math.log10(raw)));
   const step = [1, 2, 2.5, 5, 10].map((s) => s * mag).find((s) => s >= raw); return { step, top: Math.ceil(max / step) * step };
 }
+/* click any chart for the numbers behind it */
+const PICKS = new Map(); let pickSeq = 0;
+const pick = (d) => { if (!d) return ""; const id = "k" + (++pickSeq); PICKS.set(id, d); return ` data-pick="${id}"`; };
+const txLine = (t) => ({ date: t.date, label: [t.category, t.note].filter(Boolean).join(" · ") || "Entry", amount: +t.amount });
+const catRows = (list) => { const c = {}; list.forEach((t) => (c[t.category || "Other"] = r2((c[t.category || "Other"] || 0) + (+t.amount)))); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+function incomeDetail(v, ym, j) {
+  const list = j === 0 ? v.txns.filter((t) => t.type === "income" && t.category === "Salary" && t.date.startsWith(ym))
+    : j === 1 ? v.txns.filter((t) => isOtherIncome(t) && t.date.startsWith(ym))
+    : v.txns.filter((t) => t.type === "income" && !isMateShare(t) && t.date.startsWith(ym));
+  const title = (j === 0 ? "Salary" : j === 1 ? "Other income" : "Income") + " · " + ymName(ym);
+  return { title, total: r2(sum(list, (t) => +t.amount)), rows: j === 0 ? [] : catRows(list), txns: list.map(txLine), note: j === 0 ? "One line per payday, after deductions." : "Cashback, savings interest, reimbursements and other income." };
+}
+function valueDetail(a, rows, i) {
+  const x = rows[i];
+  return { title: a.name + " · " + dLabel(x.date), rows: [["Value", x.value], ["Change since last update", x.market === null || x.market === undefined ? "—" : x.market]] };
+}
+function goalDetail(g, p) {
+  return { title: "Your debt path", rows: [["Debt when you started", g.startDebt], ["Debt today", p.debt.total], ["Loans", p.debt.loans], ["Card balances", p.debt.cards]], note: "Goal date " + dLabel(g.target) + ". The dashed line is the planned path; the solid line is what has happened." };
+}
+function showBreakdown(d) {
+  const rowH = ([k, a]) => `<div class="bd-row"><span>${esc(k)}</span><b class="num">${typeof a === "number" ? fmt(a) : esc(a)}</b></div>`;
+  const rows = d.rows && d.rows.length ? `<div class="bd">${d.rows.map(rowH).join("")}${d.total !== undefined ? `<div class="bd-row bd-tot"><span>Total</span><b class="num">${fmt(d.total)}</b></div>` : ""}</div>` : (d.total !== undefined ? `<div class="bd"><div class="bd-row bd-tot"><span>Total</span><b class="num">${fmt(d.total)}</b></div></div>` : "");
+  const tx = d.txns && d.txns.length ? `<div class="lbl bd-h">Entries · ${d.txns.length}</div><div class="bd">${d.txns.map((t) => `<div class="bd-row"><span><span class="bd-d">${esc(dShort(t.date))}</span>${esc(t.label)}</span><b class="num">${fmt(t.amount)}</b></div>`).join("")}</div>` : "";
+  const empty = !rows && !tx && !d.note ? `<p class="note">Nothing to break down here yet.</p>` : "";
+  openSheet(d.title, `${d.note ? `<p class="note">${esc(d.note)}</p>` : ""}${rows}${tx}${empty}`, null,
+    d.action ? `<button type="button" class="btn small" data-act="${d.action.act}" data-cat="${esc(d.action.cat)}">${esc(d.action.label)}</button>` : "");
+  $("shSave").hidden = true; const c = $("sheet").querySelector('[data-act="close"]'); if (c) c.textContent = "Close";
+}
 function barChart(labels, series, opt) {
   opt = opt || {}; const narrow = window.innerWidth < 560; const W = opt.w || (narrow ? 380 : 640), H = (opt.h || 220) * (narrow && !opt.w ? 0.8 : 1), L = opt.w ? 46 : 54, R = 8, T = opt.valFmt ? 22 : 14, B = 28;
   const tick = opt.tick || ((n) => MK.format(n)), tip = opt.tipFmt || fmt;
@@ -1047,7 +1094,7 @@ function barChart(labels, series, opt) {
     const cx = L + gw * i + gw / 2; const hl = opt.hi === i;
     series.forEach((se, j) => {
       const v = se.values[i] || 0, x = cx - (n * bw + (n - 1) * 3) / 2 + j * (bw + 3);
-      s += `<rect x="${x}" y="${y(v)}" width="${bw}" height="${Math.max(0, y(0) - y(v))}" rx="3" fill="${se.color}" opacity="${opt.hi === undefined || hl ? 1 : 0.5}"><title>${esc(lb)} · ${esc(se.name || "")} ${esc(tip(v))}</title></rect>`;
+      s += `<rect x="${x}" y="${y(v)}" width="${bw}" height="${Math.max(0, y(0) - y(v))}" rx="3" fill="${se.color}" opacity="${opt.hi === undefined || hl ? 1 : 0.5}"${opt.detail ? pick(opt.detail(i, j)) : ""}><title>${esc(lb)} · ${esc(se.name || "")} ${esc(tip(v))}</title></rect>`;
       if (opt.valFmt && v > 0) { const t = opt.valFmt(v); if (t.length * 5.4 <= gw + 2) s += `<text x="${x + bw / 2}" y="${y(v) - 5}" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="Google Sans Flex, Helvetica Neue, Helvetica, Arial, sans-serif">${esc(t)}</text>`; }
     });
     if ((!narrow && !opt.w) || labels.length <= 7 || i % 2 === 0 || hl) s += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="11.5" fill="${hl ? "var(--ink)" : "var(--muted)"}" font-weight="${hl ? 600 : 400}" font-family="Google Sans Flex, Helvetica Neue, Helvetica, Arial, sans-serif">${esc(lb)}</text>`;
@@ -1069,6 +1116,7 @@ function lineChart(points, opt) {
   const every = Math.ceil(points.length / (narrow ? 4 : 7));
   points.forEach((p, i) => {
     const last = i === points.length - 1;
+    if (opt.detail) s += `<circle cx="${x(i)}" cy="${y(p.v)}" r="12" fill="transparent"${pick(opt.detail(i))}/>`;
     s += `<circle cx="${x(i)}" cy="${y(p.v)}" r="${last ? 5 : 3}" fill="${last ? opt.color : "var(--surface)"}" stroke="${opt.color}" stroke-width="2"><title>${esc(p.l)} ${esc(fmt(p.v))}</title></circle>`;
     if (i % every === 0 || last) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 ? "start" : last ? "end" : "middle"}" font-size="11.5" fill="var(--muted)" font-family="Google Sans Flex, Helvetica Neue, Helvetica, Arial, sans-serif">${esc(p.l)}</text>`;
   });
@@ -1079,6 +1127,7 @@ function lineChart(points, opt) {
 /* ============ render ============ */
 function render() {
   if (S.mode === "signedout") return;
+  PICKS.clear();
   const v = V();
   setStatus();
   $("monthLbl").textContent = ymName(S.month);
@@ -1224,6 +1273,17 @@ function tOwed(v) {
   </section>`;
 }
 
+/* days a bill covers: read the billing period text ("Aug 16 – Sep 15"), else the calendar month */
+const MON3 = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+function billDays(txt, ym) {
+  const m = String(txt || "").toLowerCase().match(/([a-z]{3})[a-z]*\.?\s*(\d{1,2})\D+?(?:([a-z]{3})[a-z]*\.?\s*)?(\d{1,2})\b/);
+  if (!m || !MON3[m[1]]) return lastDay(ym);
+  const y = +ym.slice(0, 4), sm = MON3[m[1]], em = MON3[m[3]] || sm;
+  const start = Date.UTC(y, sm - 1, +m[2]); let end = Date.UTC(y, em - 1, +m[4]); if (end < start) end = Date.UTC(y + 1, em - 1, +m[4]);
+  const d = Math.round((end - start) / 864e5) + 1; /* both ends count: Sep 16 – Oct 15 is 30 days */
+  return d > 1 && d <= 62 ? d : lastDay(ym);
+}
+const HOUSE_DAY_NOTE = "Per-day figures divide each month's bill by the days in its billing period, or by the calendar month if no period is entered.";
 function tHouse(v) {
   const mates = v.settings.house && v.settings.house.mates || [];
   const rows = v.utilities.slice().sort((a, b) => b.id.localeCompare(a.id));
@@ -1240,19 +1300,29 @@ function tHouse(v) {
   const div = (a, b) => (a > 0 && b > 0 ? r2(a / b) : 0);
   const elec = months.map((m) => get(m, "elec")), kwh = months.map((m) => get(m, "kwh")), eRate = months.map((m) => (byM[m] ? kwhRate(byM[m]) : 0));
   const water = months.map((m) => get(m, "water")), cum = months.map((m) => get(m, "cum")), wRate = months.map((m, i) => div(water[i], cum[i]));
+  const perDay = (m, k, pk) => (byM[m] && get(m, k) > 0 ? r2(get(m, k) / billDays(byM[m][pk], m)) : 0);
+  const eDay = months.map((m) => perDay(m, "elec", "elecPeriod")), eUse = months.map((m) => perDay(m, "kwh", "elecPeriod"));
+  const wDay = months.map((m) => perDay(m, "water", "waterPeriod")), wUse = months.map((m) => perDay(m, "cum", "waterPeriod"));
   const avg = (arr) => { const xs = arr.filter((x) => x > 0); return xs.length ? sum(xs) / xs.length : 0; };
   const latestE = rows.find((u) => +u.elec > 0);
   const daily = latestE ? r2(+latestE.elec / lastDay(latestE.id)) : 0;
   const latest = rows[0];
   const lbl = months.map((m) => ymName(m, { month: "short" }));
+  const houseDetail = (i) => {
+    const m = months[i], u = byM[m]; if (!u) return null;
+    const base = [["Electricity", +u.elec || 0], ["Electricity fee", +u.elecFee || 0], ["Water", +u.water || 0], ["Water fee", +u.waterFee || 0], ["Internet", +u.internet || 0], ["Rent", +u.rent || 0]].filter((x) => x[1] > 0);
+    const mine_ = [["Your share", mine(u)]].concat(mates.map((mt) => [mt.name + " pays", share(u, mt)]).filter((x) => x[1] > 0));
+    const bits = [u.kwh ? u.kwh + " kWh" : "", u.cum ? u.cum + " cu.m." : "", kwhRate(u) ? "rate " + rateTxt(u) + "/kWh" : ""].filter(Boolean).join(" · ");
+    return { title: "House bills · " + ymName(m), total: tot(u), rows: base.concat(mine_), note: bits ? bits + ". Housemate shares are what they owe you for their part." : "Housemate shares are what they owe you for their part." };
+  };
   const pesoTick = (n) => MK.format(n), numTick = (n) => String(Math.round(n * 100) / 100);
-  const big = (vals, color, name) => barChart(lbl, [{ name, values: vals, color }], { h: 320, tick: pesoTick, valFmt: (n) => n.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), tipFmt: fmt, label: name + " by month", empty: "Log a month to see your " + name.toLowerCase() + "." });
-  const small = (vals, color, name, unit, dec) => barChart(lbl, [{ name, values: vals, color }], { h: 150, w: 420, tick: numTick, valFmt: (n) => n.toFixed(dec), tipFmt: (n) => n.toFixed(dec) + " " + unit, label: name + " by month", empty: "Add " + unit + " to your bills to see this." });
-  const statRow = (items) => `<div class="ustats">${items.map(([k, val]) => `<div><span class="eyebrow">${k}</span><b class="num">${val}</b></div>`).join("")}</div>`;
-  const utilPanel = (title, color, billVals, useVals, rateVals, unit, unitRate, note) => `
+  const big = (vals, color, name) => barChart(lbl, [{ name, values: vals, color }], { h: 320, detail: houseDetail, tick: pesoTick, valFmt: (n) => n.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), tipFmt: fmt, label: name + " by month", empty: "Log a month to see your " + name.toLowerCase() + "." });
+  const small = (vals, color, name, unit, dec) => barChart(lbl, [{ name, values: vals, color }], { h: 150, w: 420, detail: houseDetail, tick: numTick, valFmt: (n) => n.toFixed(dec), tipFmt: (n) => n.toFixed(dec) + " " + unit, label: name + " by month", empty: "Add " + unit + " to your bills to see this." });
+  const statRow = (items, cls = "") => `<div class="ustats ${cls}">${items.map(([k, val]) => `<div><span class="eyebrow">${k}</span><b class="num">${val}</b></div>`).join("")}</div>`;
+  const utilPanel = (title, color, billVals, useVals, rateVals, unit, unitRate, note, dayCost, dayUse) => `
     <section class="panel">
       <div class="phead"><h2>${title} · ${esc(yr)}</h2><span class="legend"><span><i style="background:${color}"></i>${esc(title)}</span></span></div>
-      ${statRow([["Avg bill", avg(billVals) ? fmt(avg(billVals)) : "—"], ["Avg use", avg(useVals) ? (Math.round(avg(useVals) * 10) / 10) + " " + unit : "—"], ["Avg rate", avg(rateVals) ? fmt(avg(rateVals)) + " / " + unit : "—"]])}
+      ${statRow([["Avg bill", avg(billVals) ? fmt(avg(billVals)) : "—"], ["Avg use", avg(useVals) ? (Math.round(avg(useVals) * 10) / 10) + " " + unit : "—"], ["Avg rate", avg(rateVals) ? fmt(avg(rateVals)) + " / " + unit : "—"], ["Avg daily cost", avg(dayCost) ? fmt(avg(dayCost)) + " / day" : "—"], ["Avg daily use", avg(dayUse) ? (Math.round(avg(dayUse) * 100) / 100) + " " + unit + " / day" : "—"]], "ustats5")}
       <div class="ugrid">
         <div class="ucell"><h3 class="uh">${title} bill (₱)</h3><div class="chart">${big(billVals, color, title + " bill")}</div></div>
         <div class="ucell ustack">
@@ -1271,8 +1341,8 @@ function tHouse(v) {
     <div class="kpi"><span class="eyebrow">Your share · ${latest ? esc(ymShort(latest.id)) : "—"}</span><span class="v">${latest ? fmt(mine(latest)) : fmt(0)}</span><span class="s">${latest ? "of " + fmt(tot(latest)) + " total" + (unpaidMates.length ? " · housemates owe " + fmt(sum(unpaidMates, (x) => share(x.u, x.m))) : "") : "No bills logged"}</span></div>
   </section>
   ${billingPanel(v)}
-  ${utilPanel("Electricity", "var(--pear)", elec, kwh, eRate, "kWh", "kWh", "")}
-  ${utilPanel("Water", "var(--accent)", water, cum, wRate, "cu.m.", "cu.m.", "Water rate is the water bill divided by cubic metres used.")}
+  ${utilPanel("Electricity", "var(--pear)", elec, kwh, eRate, "kWh", "kWh", HOUSE_DAY_NOTE, eDay, eUse)}
+  ${utilPanel("Water", "var(--accent)", water, cum, wRate, "cu.m.", "cu.m.", "Water rate is the water bill divided by cubic metres used. " + HOUSE_DAY_NOTE, wDay, wUse)}
   <section class="panel">
     <div class="phead"><h2>Utility bills</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn small primary" data-act="newutil">Log a month</button><button type="button" class="btn small" data-act="mates">Housemates &amp; splits</button></div></div>
     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Month</th><th>Electricity</th><th>kWh</th><th>₱/kWh</th><th>Water</th><th>cu.m.</th><th>₱/cu.m.</th><th>Internet</th><th>Rent</th><th>Total</th><th>You</th>${mates.map((m) => `<th>${esc(m.name)}</th>`).join("")}<th>Receipt</th></tr></thead><tbody>
@@ -1282,6 +1352,15 @@ function tHouse(v) {
   </section>`;
 }
 
+function acctTile(a, b) {
+  const isCard = ["credit", "bnpl"].includes(a.type);
+  const owed = Math.max(0, -b), lim = Number(a.limit) || 0, avail = Math.max(0, lim - owed), pct = lim > 0 ? Math.min(100, (owed / lim) * 100) : 0;
+  const body = isCard
+    ? `<span class="big num ${owed > 0 ? "neg" : ""}">${fmt(owed)}</span><span class="m">${owed > 0 ? "owed" : "nothing owed"}${b > 0 ? " · " + fmt(b) + " credit" : ""}</span>`
+      + (lim > 0 ? `<span class="ubar" role="img" aria-label="${Math.round(pct)}% of limit used"><i style="width:${pct}%;background:${pct >= 80 ? "var(--expense)" : "var(--accent)"}"></i></span><span class="m">Limit ${fmt(lim)} · <b class="num">${fmt(avail)}</b> available</span>` : `<span class="m">Add the credit limit to see what is available</span>`)
+    : `<span class="big num ${b < 0 ? "neg" : ""}">${fmt(b)}</span>`;
+  return `<button type="button" class="acct-tile" data-act="acctview" data-id="${esc(a.id)}"><span class="eyebrow">${esc(ACCT_TYPES[a.type] || "")}</span><span class="t">${esc(a.name)}</span>${body}</button>`;
+}
 function tAccounts(v) {
   if (S.acctView) { const a = v.settings.accounts.find((x) => x.id === S.acctView); if (a) return acctRegister(v, a); S.acctView = null; }
   const bal = balances(v);
@@ -1297,7 +1376,7 @@ function tAccounts(v) {
   </section>
   <section class="panel">
     <div class="phead"><h2>Accounts</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn small" data-act="transfer">Transfer money</button><button type="button" class="btn small primary" data-act="newacct">Add account</button></div></div>
-    ${v.settings.accounts.length ? ACCT_GROUPS.map(([title, types]) => g(types).length ? `<div class="day-head"><span>${title}</span><span class="num">${fmt(gsum(types))}</span></div>` + g(types).map((a) => `<button type="button" class="row" data-act="acctview" data-id="${esc(a.id)}"><span class="bar6" style="background:${(bal[a.id] || 0) < 0 ? "var(--expense)" : "var(--accent)"}"></span><span style="min-width:0"><span class="t" style="display:block">${esc(a.name)}</span><span class="m" style="display:block">${esc(ACCT_TYPES[a.type] || "")}</span></span><span class="r"><span class="amt ${(bal[a.id] || 0) < 0 ? "neg" : ""}">${fmt(bal[a.id])}</span></span></button>`).join("") : "").join("") : `<div class="empty"><strong>No accounts yet</strong>Add your banks, e-wallets, cards and savings. Use nicknames only, never full account numbers.</div>`}
+    ${v.settings.accounts.length ? `<div class="cards acct-cards">${ACCT_GROUPS.map(([title, types]) => g(types).length ? `<div class="day-head"><span>${title}</span><span class="num">${fmt(gsum(types))}</span></div>` + g(types).map((a) => acctTile(a, bal[a.id] || 0)).join("") : "").join("")}</div>` : `<div class="empty"><strong>No accounts yet</strong>Add your banks, e-wallets, cards and savings. Use nicknames only, never full account numbers.</div>`}
     <p class="note" style="margin-top:10px">Balances update as you log expenses, salary and payments. Tap an account to see all its transactions. Savings and investments follow their latest value update.</p>
   </section>
   ${transfersPanel(v)}
@@ -1417,22 +1496,46 @@ function sheetManageBills(v) {
   $("shSave").textContent = "Done";
 }
 
+const LOAN_IN_TYPES = ["bank", "ewallet", "cash", "savings"];
+const loanInTx = (v, l) => v.txns.find((t) => t.link && t.link.kind === "loanin" && t.link.id === l.id);
+/* the money a loan puts into an account is what you actually received, after fees; the loan itself stays at the full amount */
+async function syncLoanIn(v, l, acct, net, date) {
+  const t = loanInTx(v, l);
+  if (!acct || acct === "seller") { if (t) await store.del("txns", t.id); return; }
+  const fee = r2(Math.max(0, (Number(l.balance) || 0) - net));
+  await store.put("txns", { id: t ? t.id : newId("t"), date, type: "transfer", account: "", to: acct, amount: net, category: "Loan proceeds", note: l.name + (fee > 0 ? " · fees deducted " + fmt(fee) : ""), link: { kind: "loanin", id: l.id }, createdAt: t ? t.createdAt || Date.now() : Date.now() });
+}
 function sheetLoan(v, l) {
-  const isNew = !l; l = l || { name: "", lender: "", balance: "", original: "", payment: "", cycle: "A", left: "", asOf: todayStr() };
+  const isNew = !l;
+  const ex = isNew ? null : loanInTx(v, l);
+  l = l || { name: "", lender: "", balance: "", original: "", payment: "", cycle: "A", left: "", asOf: todayStr() };
+  const sel = ex ? ex.to : "";
   openSheet(isNew ? "Add a loan" : "Edit " + l.name, `
     <div class="grid2">${fld("lName", "Loan name", inp("lName", l.name, 'maxlength="60" placeholder="e.g. Refrigerator loan"'))}${fld("lLender", "Lender", inp("lLender", l.lender, 'maxlength="60" placeholder="e.g. Coop, MariBank"'))}</div>
-    <div class="grid2">${fld("lBal", "Balance remaining", money("lBal", l.balance))}${fld("lAsOf", "Balance as of", inp("lAsOf", l.asOf, 'type="date"'))}</div>
+    <div class="grid2">${fld("lBal", isNew ? "Loan amount (what you owe)" : "Balance remaining", money("lBal", l.balance))}${fld("lAsOf", isNew ? "Date received" : "Balance as of", inp("lAsOf", l.asOf, 'type="date"'))}</div>
+    <div class="grid2">${fld("lIn", "Money went into", `<select id="lIn"><option value="">${isNew ? "Choose an account" : "Not recorded"}</option><option value="seller"${sel === "seller" ? " selected" : ""}>Paid straight to a seller</option>${acctOpts(v, sel, (a) => LOAN_IN_TYPES.includes(a.type))}</select>`)}${fld("lNet", "Amount actually received (after fees)", money("lNet", ex ? ex.amount : ""))}</div>
+    <p class="note" id="lFeeNote" style="margin-top:-6px"></p>
     <div class="grid3">${fld("lPay", "Payment each due", money("lPay", l.payment))}${fld("lCyc", "Due on", `<select id="lCyc"><option value="A"${l.cycle === "A" ? " selected" : ""}>${esc(cutName("A"))}</option><option value="B"${l.cycle === "B" ? " selected" : ""}>${esc(cutName("B"))}</option><option value="AB"${l.cycle === "AB" ? " selected" : ""}>Both (${esc(cutName("AB"))})</option></select>`)}${fld("lLeft", "Payments left", inp("lLeft", l.left, 'inputmode="numeric"'))}</div>
     ${fld("lOrig", "Original total with interest (optional, for the progress bar)", money("lOrig", l.original))}`,
     async () => {
       const name = val("lName").trim(); if (!name) return shErr("Name the loan.");
       const bal = num(val("lBal")), pay = num(val("lPay")), left = parseInt(val("lLeft"), 10);
-      if (!(bal >= 0)) return shErr("Enter the balance remaining."); if (!(pay > 0)) return shErr("Enter the payment amount.");
+      if (!(bal >= 0)) return shErr("Enter the loan amount."); if (!(pay > 0)) return shErr("Enter the payment amount.");
       if (!(left >= 0)) return shErr("Enter how many payments are left.");
-      const nl = { id: isNew ? newId("l") : l.id, name, lender: val("lLender").trim(), balance: bal, asOf: val("lAsOf") || todayStr(), payment: pay, cycle: val("lCyc"), left, original: num(val("lOrig")) > 0 ? num(val("lOrig")) : bal };
-      if (await act(() => store.put("loans", nl), isNew ? "Loan added" : "Loan saved")) { await recordDebt(); closeSheet(); }
+      const acct = val("lIn");
+      if (isNew && !acct) return shErr("Choose the account the money went into, or “Paid straight to a seller”.");
+      const net = val("lNet").trim() ? num(val("lNet")) : bal;
+      if (acct && acct !== "seller") { if (!(net > 0)) return shErr("Enter the amount you actually received."); if (net > bal) return shErr("The amount received can't be more than the loan amount."); }
+      const asOf = val("lAsOf") || todayStr();
+      const nl = { id: isNew ? newId("l") : l.id, name, lender: val("lLender").trim(), balance: bal, asOf, payment: pay, cycle: val("lCyc"), left, original: num(val("lOrig")) > 0 ? num(val("lOrig")) : bal };
+      if (await act(async () => { await store.put("loans", nl); await syncLoanIn(v, nl, acct, net, asOf); }, isNew ? "Loan added" : "Loan saved")) { await recordDebt(); closeSheet(); }
     }, isNew ? "" : delBtn);
-  sheetDelete = isNew ? null : async () => { if (await act(() => store.del("loans", l.id), "Loan removed")) { await recordDebt(); closeSheet(); } };
+  const feeNote = () => {
+    const b = num(val("lBal")) || 0, n = val("lNet").trim() ? num(val("lNet")) : b;
+    $("lFeeNote").textContent = n > b ? "The amount received is more than the loan amount." : r2(b - n) > 0 ? `Fees deducted: ${fmt(r2(b - n))}. The account gets ${fmt(n)}; the loan stays at ${fmt(b)}.` : "No fees: the account gets the full loan amount.";
+  };
+  ["lBal", "lNet"].forEach((id) => $(id).addEventListener("input", feeNote)); feeNote();
+  sheetDelete = isNew ? null : async () => { const t = loanInTx(v, l); if (await act(async () => { await store.del("loans", l.id); if (t) await store.del("txns", t.id); }, "Loan removed")) { await recordDebt(); closeSheet(); } };
 }
 function sheetLoanPay(v, l) {
   const ym = ymOf(todayStr());
@@ -1457,7 +1560,7 @@ function sheetTx(v, t) {
 }
 
 function sheetIncome(v, t) {
-  openSheet(t ? "Edit income" : "Other income", `
+  openSheet(t ? "Edit income" : "Add income", `
     <div class="grid2">${fld("iAmt", "Amount", money("iAmt", t ? t.amount : ""))}${fld("iDate", "Date", inp("iDate", t ? t.date : todayStr(), 'type="date"'))}</div>
     <div class="grid2">${fld("iCat", "Type", `<select id="iCat">${INCOME_CATS.filter((c) => c !== "Salary").map((c) => `<option${t && c === t.category ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>`)}${fld("iAcct", "Received in", `<select id="iAcct">${acctOpts(v, t ? t.account : "")}</select>`)}</div>
     ${fld("iNote", "Note", inp("iNote", t ? t.note : "", 'maxlength="120"'))}`,
@@ -1560,18 +1663,22 @@ function sheetAcct(v, a) {
   openSheet(isNew ? "Add an account" : "Edit " + a.name, `
     <div class="grid2">${fld("aName", "Nickname", inp("aName", a.name, 'maxlength="40" placeholder="e.g. UnionBank payroll"'))}${fld("aType", "Type", `<select id="aType">${Object.entries(ACCT_TYPES).map(([k, l]) => `<option value="${k}"${k === a.type ? " selected" : ""}>${l}</option>`).join("")}</select>`)}</div>
     ${fld("aBal", valued ? "Current value" : "Current balance", money("aBal", isNew ? "" : bal[a.id]))}
+    <div id="aLimWrap">${fld("aLim", "Credit limit", money("aLim", a.limit || ""))}</div>
     <p class="note" style="margin-top:-6px">${valued ? "This account follows its value updates. Change its value with “Update value” under Savings &amp; investment values." : "For credit cards and credit lines, enter what you owe as a negative number, e.g. -19383.59. For savings and investments, enter the latest statement value. Never enter account or card numbers."}</p>`,
     async () => {
       const name = val("aName").trim(); if (!name) return shErr("Give the account a nickname.");
       const want = val("aBal").trim() ? num(val("aBal")) : 0; if (!isFinite(want)) return shErr("Enter the balance as a number.");
       const id = isNew ? newId("a") : a.id;
       const flow = isNew ? 0 : r2((bal[a.id] || 0) - (Number(a.opening) || 0));
-      const na = { id, name, type: val("aType"), opening: valued ? Number(a.opening) || 0 : r2(want - flow) };
+      const credit = ["credit", "bnpl"].includes(val("aType"));
+      const na = { id, name, type: val("aType"), opening: valued ? Number(a.opening) || 0 : r2(want - flow), limit: credit ? num(val("aLim")) || 0 : 0 };
       const st = Object.assign(clone(DEFAULT_SETTINGS), S.settings || {});
       st.accounts = isNew ? st.accounts.concat([na]) : st.accounts.map((x) => (x.id === id ? na : x));
       if (await act(async () => { await store.saveSettings(st); if (isNew && na.type === "savings" && want > 0) await store.put("values", { id: newId("v"), accountId: id, date: todayStr(), value: want, note: "Starting value" }); }, isNew ? "Account added" : "Account saved")) { await recordDebt(); closeSheet(); }
     }, isNew ? "" : `<button type="button" class="btn danger" data-act="sheetdel" id="shDel"${used ? ' disabled title="This account has entries"' : ""}>Delete</button>`);
   if (valued) $("aBal").disabled = true;
+  const syncLim = () => { $("aLimWrap").hidden = !["credit", "bnpl"].includes(val("aType")); };
+  $("aType").addEventListener("change", syncLim); syncLim();
   sheetDelete = isNew || used ? null : async () => { const st = Object.assign(clone(DEFAULT_SETTINGS), S.settings || {}); st.accounts = st.accounts.filter((x) => x.id !== a.id); if (await act(() => store.saveSettings(st), "Account removed")) closeSheet(); };
 }
 
@@ -1854,7 +1961,7 @@ function valuesPanel(v, bal) {
     return `<div class="vcard">
       <div class="phead" style="margin-bottom:6px"><div><h3 class="vt">${esc(a.name)}</h3><span class="note">${last ? "Value as of " + esc(dLabel(last.date)) : "No value updates yet"}</span></div><button type="button" class="btn small primary" data-act="newval" data-id="${esc(a.id)}">Update value</button></div>
       <div class="ustats"><div><span class="eyebrow">Value today</span><b class="num">${fmt(bal[a.id])}</b></div><div><span class="eyebrow">Last change</span><b class="num ${last && last.market !== null ? (last.market < 0 ? "neg" : "pos") : ""}">${last && last.market !== null ? (last.market >= 0 ? "+" : "−") + fmt(Math.abs(last.market)) : "—"}</b></div><div><span class="eyebrow">Gain / loss since ${firstV ? esc(dShort(firstV.date)) : "first update"}</span><b class="num ${gain < 0 ? "neg" : gain > 0 ? "pos" : ""}">${rows.length > 1 ? (gain >= 0 ? "+" : "−") + fmt(Math.abs(gain)) : "—"}</b></div></div>
-      ${pts.length > 1 ? `<div class="chart">${lineChart(pts, { color: "var(--accent)", h: 190, w: 1040, label: a.name + " value over time", endLabel: MK.format(pts[pts.length - 1].v) })}</div>` : ""}
+      ${pts.length > 1 ? `<div class="chart">${lineChart(pts, { detail: (i) => valueDetail(a, rows, i), color: "var(--accent)", h: 190, w: 1040, label: a.name + " value over time", endLabel: MK.format(pts[pts.length - 1].v) })}</div>` : ""}
       ${rows.length ? `<div class="tbl-wrap"><table class="tbl" style="min-width:520px"><thead><tr><th>As of</th><th>Value</th><th>Change</th><th>Added / withdrawn${premiumsOf(v, a.id).length ? " (incl. premiums)" : ""}</th><th>Fund gain / loss</th><th>Note</th></tr></thead><tbody>
         ${shownRows.map((x) => `<tr class="clickable" data-act="editval" data-id="${esc(x.id)}"><td>${esc(dShort(x.date))} ${esc(x.date.slice(0, 4))}</td><td>${fmt(x.value)}</td><td class="${x.change < 0 ? "neg" : x.change > 0 ? "pos" : ""}">${x.change === null ? "—" : (x.change >= 0 ? "+" : "−") + fmt(Math.abs(x.change))}</td><td>${x.flows ? (x.flows > 0 ? "+" : "−") + fmt(Math.abs(x.flows)) : "—"}</td><td class="${x.market < 0 ? "neg" : x.market > 0 ? "pos" : ""}">${x.market === null ? "Starting value" : (x.market >= 0 ? "+" : "−") + fmt(Math.abs(x.market))}</td><td style="font-family:var(--f-body);white-space:normal;text-align:left">${esc(x.note || "")}</td></tr>`).join("")}
       </tbody></table></div>${rows.length > 6 ? `<p class="note" style="margin-top:6px"><button type="button" class="btn small ghost" data-act="valall" data-id="${esc(a.id)}">${S.valAll === a.id ? "Show fewer" : "Show all " + rows.length}</button></p>` : ""}` : `<p class="note">Enter the value from your latest statement to start tracking. Each update shows how much the fund gained or lost, separate from money you put in or took out.</p>`}
@@ -2237,7 +2344,7 @@ function premSection(v, a, bal) {
     <div class="ustats"><div><span class="eyebrow">Premiums paid${prem.length ? " since " + esc(dShort(prem[0].date)) + " " + esc(prem[0].date.slice(0, 4)) : ""}</span><b class="num">${fmt(paid)}</b><span class="note">${plural(prem.length, "payment")}</span></div>
       <div><span class="eyebrow">Fund value vs premiums</span><b class="num ${diff === null ? "" : diff < 0 ? "neg" : "pos"}">${diff === null ? "—" : (diff >= 0 ? "+" : "−") + fmt(Math.abs(diff))}</b><span class="note">${diff === null ? "Update the value to compare" : gaps.length ? "Not a fair comparison yet: " + plural(gaps.length, "month") + " missing" : putIn > 0 ? (diff >= 0 ? "Worth " : "Below what you paid by ") + Math.abs(Math.round((diff / putIn) * 1000) / 10) + "%" + (diff >= 0 ? " more than you paid" : "") + (outSum ? ", counting " + fmt(outSum) + " withdrawn" : "") + (topUp > 0 ? " and " + fmt(topUp) + " in top-ups" : "") : ""}</span></div>
       <div><span class="eyebrow">Paid in ${yr}</span><b class="num">${fmt(thisYr)}</b>${plan && plan.amount ? `<span class="note">${fmt(plan.amount)} a month</span>` : ""}</div></div>
-    ${prem.length + vals.length > 1 ? `<div class="legend"><span><i style="background:var(--pear)"></i>Total premiums paid</span><span><i style="background:var(--accent)"></i>Fund value (from your updates)</span></div><div class="chart">${premChart(prem, vals)}</div>` : ""}
+    ${prem.length + vals.length > 1 ? `<div class="legend"><span><i style="background:var(--pear)"></i>Total premiums paid</span><span><i style="background:var(--accent)"></i>Fund value (from your updates)</span></div><div class="chart"${pick({ title: a.name + " premiums", rows: [["Premiums paid", paid], ["Fund value", value === null ? "—" : value]], txns: prem.map((p) => ({ date: p.date, label: p.note || "Premium", amount: Number(p.amount) || 0 })), note: "Each premium you paid, and your fund value updates. Compare what you paid with what the fund is worth." })}>${premChart(prem, vals)}</div>` : ""}
     ${gaps.length ? `<p class="callout" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${plural(gaps.length, "month")} since ${esc(dShort(plan.start))} ${esc(plan.start.slice(0, 4))} ${gaps.length === 1 ? "has" : "have"} no premium recorded.</span><button type="button" class="btn small" data-act="premfill" data-id="${esc(a.id)}">Fill in past premiums</button></p>` : ""}
     ${prem.length ? `<div class="tbl-wrap"><table class="tbl" style="min-width:360px"><thead><tr><th>Year</th><th>Payments</th><th>Premiums paid</th><th>Running total</th></tr></thead><tbody>${(() => { let run = 0; return Object.keys(years).sort().map((y) => { run = r2(run + years[y].t); return `<tr><td>${y}</td><td>${years[y].n}</td><td>${fmt(years[y].t)}</td><td>${fmt(run)}</td></tr>`; }).reverse().join(""); })()}</tbody></table></div>
     <p class="note" style="margin-top:6px"><button type="button" class="btn small ghost" data-act="premlist" data-id="${esc(a.id)}">See every premium</button></p>` : ""}
@@ -2427,7 +2534,7 @@ function treemap(items, opt) {
     const x = c.x + G / 2, y = c.y + G / 2, w = Math.max(0, c.w - G), h = Math.max(0, c.h - G);
     const pct = Math.round((c.v / total) * 100);
     const sel = opt.sel && opt.sel === c.k;
-    s += `<g class="tm-cell" data-act="${c.other || opt.still ? "" : "daycat"}" data-cat="${esc(c.other ? "" : c.k)}" style="cursor:${c.other || opt.still ? "default" : "pointer"}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="var(--accent)" fill-opacity="${op}" ${sel ? 'stroke="var(--ink)" stroke-width="2.5"' : ""}><title>${esc(c.label)} · ${esc(fmt(c.v))} · ${pct}%</title></rect>`;
+    s += `<g class="tm-cell"${opt.detail ? pick(opt.detail(c)) : ""}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="var(--accent)" fill-opacity="${op}" ${sel ? 'stroke="var(--ink)" stroke-width="2.5"' : ""}><title>${esc(c.label)} · ${esc(fmt(c.v))} · ${pct}%</title></rect>`;
     const ink = dark ? "var(--accent-ink)" : "var(--ink)";
     const fs = w > 150 && h > 70 ? 15 : 12.5;
     if (w > 54 && h > 36) {
@@ -2463,17 +2570,19 @@ function dailyCharts(v) {
   if (rest.length > 1) cats = keep.concat([{ k: "__other", label: "Other (" + rest.length + ")", v: r2(sum(rest, (r) => r.v)), other: true }]);
   const top = cats[0];
 
+  const dayDetail = (i) => { const d = days[i]; const list = v.txns.filter((t) => isDaily(t) && t.date === d); return { title: dShort(d) + " spending", total: byDay[i], rows: catRows(list), txns: list.map(txLine), note: "Bills and loan payments aren't included." }; };
+  const catDetail = (c) => { const names = c.other ? rest.map((r) => r.k) : [c.k]; const list = inM.filter((t) => names.includes(t.category || "Other")); return { title: (c.other ? c.label : c.k) + " · " + ymName(S.month), total: c.v, rows: c.other ? catRows(list) : [], txns: list.map(txLine), note: c.other ? "The smaller categories folded into Other." : "", action: c.other ? null : { act: "daycat", cat: c.k, label: "Show in spending log" } }; };
   return `<div class="cols">
     <section class="panel">
       <div class="phead"><h2>Spending by day</h2><div class="wknav"><button type="button" class="btn small ghost" data-act="wkprev" aria-label="Previous week">‹</button><span class="eyebrow">${off === 0 ? "This week" : off === -1 ? "Last week" : esc(range)}</span><button type="button" class="btn small ghost" data-act="wknext" aria-label="Next week"${off >= 0 ? " disabled" : ""}>›</button></div></div>
       <p class="vizsum"><b class="num">${fmt(wkTot)}</b> ${off === 0 ? "so far" : ""} · ${esc(range)}${delta === null ? "" : ` · <span class="${delta > 0 ? "neg" : "pos"}">${delta > 0 ? "▲" : "▼"} ${Math.abs(delta)}%</span> vs the same days ${off === 0 ? "last week" : "the week before"}`}</p>
-      <div class="chart">${barChart(labels, [{ name: "Spent", values: byDay, color: "var(--accent)" }], { h: 200, hi: days.indexOf(today) >= 0 ? days.indexOf(today) : undefined, valFmt: (n) => MK.format(n), label: "Daily spending " + range, empty: "No spending logged this week." })}</div>
+      <div class="chart">${barChart(labels, [{ name: "Spent", values: byDay, color: "var(--accent)" }], { h: 200, detail: dayDetail, hi: days.indexOf(today) >= 0 ? days.indexOf(today) : undefined, valFmt: (n) => MK.format(n), label: "Daily spending " + range, empty: "No spending logged this week." })}</div>
       ${wkTot > 0 ? `<p class="note">Biggest day: ${esc(DOW[biggest])} ${esc(dShort(days[biggest]))}, ${fmt(byDay[biggest])}. Bills and loan payments aren't included.</p>` : ""}
     </section>
     <section class="panel">
       <div class="phead"><h2>Where it went</h2><span class="eyebrow">${esc(ymName(S.month))}</span></div>
       <p class="vizsum">${top ? `<b>${esc(top.label)}</b> is your biggest category: ${fmt(top.v)}, ${Math.round((top.v / mTot) * 100)}% of ${fmt(mTot)}` : "Nothing logged this month yet."}</p>
-      <div class="chart">${treemap(cats, { label: "Daily spending by category, " + ymName(S.month), sel: S.dayFilter, empty: "No daily spending logged this month." })}</div>
+      <div class="chart">${treemap(cats, { label: "Daily spending by category, " + ymName(S.month), detail: catDetail, sel: S.dayFilter, empty: "No daily spending logged this month." })}</div>
       ${cats.length ? `<p class="note">Tap a box to see just that category in your spending log.</p>` : ""}
     </section>
   </div>`;
@@ -2489,6 +2598,7 @@ function acctEvents(v, id) {
     if (t.type === "transfer") {
       if (lk.kind === "owed") { title = t.category === "Lent" ? "Lent" : "Paid back"; sub = t.note || ""; }
       else if (lk.kind === "value") { title = "Withdrawal"; sub = (t.account === id ? "To " + acctName(v, t.to) : "From " + acctName(v, t.account)) + (t.note ? " · " + t.note : ""); }
+      else if (lk.kind === "loanin") { title = "Loan received"; sub = t.note || ""; }
       else if (lk.kind === "bill" || lk.kind === "loan") { title = t.account === id ? "Payment to " + acctName(v, t.to) : "Payment from " + acctName(v, t.account); }
       else { title = t.account === id ? "Transfer to " + acctName(v, t.to) : "Transfer from " + acctName(v, t.account); }
     }
@@ -2514,6 +2624,7 @@ function regOpen(t) {
   const lk = t.link || {};
   if (lk.kind === "salary") return { act: "editsalary", id: t.id };
   if (lk.kind === "bill" || lk.kind === "loan") return { act: "pay", kind: lk.kind, id: lk.id, period: lk.period || "" };
+  if (lk.kind === "loanin") return { act: "editloan", id: lk.id };
   if (lk.kind === "owed") return { act: "regowed", id: lk.id };
   if (lk.kind === "value") return { act: "editval", id: lk.id };
   if (lk.kind === "premium") return { act: "premedit", id: lk.id };
@@ -2694,7 +2805,7 @@ function goalCard(v, g) {
     ${p.bonSum > 0 ? `<p class="verdict ${B.free >= p.extraWithBon - 0.5 ? "ok" : "warn"}"><b>Bonuses before your date: ${fmt(p.bonSum)}</b> (${p.bon.map((x) => esc(x.n) + " in " + esc(ymShort(x.ym))).join(", ")}, before tax). If they go straight to debt, the extra you need drops to <b>${fmt(p.extraWithBon)} a month</b>${p.reachable ? "" : B.free >= p.extraWithBon - 0.5 ? ", which makes your date reachable" : `, still more than the ${fmt(Math.max(0, B.free))} your usual month leaves`}.</p>` : ""}
     ${tgt ? `<p class="note"><b>Attack first:</b> ${esc(tgt.name)} (${fmt(tgt.bal)} left). It's your smallest balance, so extra payments clear it fastest${tgt.pay ? ` and free up ${fmt(tgt.pay)} a month for the next one` : ""}.</p>` : ""}
     <div class="legend"><span><i style="background:var(--accent)"></i>Your debt</span><span><i style="background:var(--pear)"></i>Path to your goal</span><span><i style="background:var(--accent);opacity:.6"></i>Dotted: at your current pace</span></div>
-    <div class="chart">${goalChart(v, g, p)}</div>
+    <div class="chart"${pick(goalDetail(g, p))}>${goalChart(v, g, p)}</div>
     ${B.thin ? `<p class="note">Based on less than 2 months of entries, so these numbers will sharpen as you log more.</p>` : `<p class="note">Based on your last ${B.months.length} full months.</p>`}`}
   </article>`;
 }
@@ -3086,7 +3197,7 @@ function tSalary(v) {
           const why = oT.map((a) => { const c = {}; a.forEach((t) => (c[t.category] = r2((c[t.category] || 0) + (+t.amount)))); return Object.keys(c).map((x) => x + " " + fmt(c[x])).join(", "); });
           const tNow = r2(sv[5] + ov[5]);
           return `<p class="vizsum"><b class="num">${fmt(tNow)}</b> in ${esc(ymName(S.month, { month: "long" }))}${tNow ? ` · salary ${fmt(sv[5])}${ov[5] ? ` + other ${fmt(ov[5])}` : ""}` : ""}</p>
-          <div class="chart">${incomeChart(months.map(ymShort), sv, ov, { hi: 5, why, label: "Salary and other income by month, last 6 months" })}</div>
+          <div class="chart">${incomeChart(months.map(ymShort), sv, ov, { hi: 5, why, detail: (i, j) => incomeDetail(v, months[i], j), label: "Salary and other income by month, last 6 months" })}</div>
           ${ov[5] ? `<p class="note">Other income in ${esc(ymShort(S.month))}: ${esc(why[5])}.</p>` : ""}`;
         })()}
         ${c ? `<p class="note">Your payslip says ${fmt(c.month)} a month. ${(() => { const m = byM[5]; const got = r2(sum(m, (t) => +t.amount)); return m.length === 2 ? (Math.abs(got - c.month) < 1 ? "This month's salary matched it." : `This month's salary was ${fmt(got)}, ${got < c.month ? fmt(r2(c.month - got)) + " less" : fmt(r2(got - c.month)) + " more"}.`) : ""; })()}</p>` : ""}
@@ -3254,7 +3365,7 @@ function incomeChart(labels, sal, oth, opt) {
     SER.forEach(([name, vals, color, inkIn], j) => {
       const v = vals[i] || 0; if (!(v > 0)) return;
       const x = cx - (2 * bw + gap) / 2 + j * (bw + gap), yy = y(v), h = Math.max(1, y(0) - yy);
-      s += `<rect x="${x}" y="${yy}" width="${bw}" height="${h}" rx="4" fill="${color}"><title>${esc(lb)} · ${esc(name)} ${esc(fmt(v))}${name === "Other income" && opt.why && opt.why[i] ? " (" + esc(opt.why[i]) + ")" : ""}</title></rect>`;
+      s += `<rect x="${x}" y="${yy}" width="${bw}" height="${h}" rx="4" fill="${color}"${opt.detail ? pick(opt.detail(i, j)) : ""}><title>${esc(lb)} · ${esc(name)} ${esc(fmt(v))}${name === "Other income" && opt.why && opt.why[i] ? " (" + esc(opt.why[i]) + ")" : ""}</title></rect>`;
       const t = k(v); const tw = t.length * 6.1;
       if (!both) topY = Math.min(topY, yy - 2);
       else if (tw <= bw + 6) { s += `<text x="${x + bw / 2}" y="${yy - 5}" text-anchor="middle" font-size="10.5" fill="var(--ink)" font-family="${F}">${esc(t)}</text>`; topY = Math.min(topY, yy - 16); }
@@ -3298,7 +3409,7 @@ function goalMini(v, g) {
   return `<div class="gmini gsplit"><div><div class="phead" style="margin-bottom:6px"><div><span class="eyebrow">Goal</span><h3>Debt-free by ${esc(dShort(g.target))}, ${g.target.slice(0, 4)}</h3></div><span class="pill ${st[0]}">${st[1]}</span></div>
     <div class="gbar"><span style="width:${Math.round(p.progress * 100)}%"></span></div>
     <div class="gfacts"><span><b class="num">${fmt(Math.max(0, r2(g.startDebt - p.debt.total)))}</b> paid off · ${Math.round(p.progress * 100)}%</span><span><b class="num">${fmt(p.debt.total)}</b> to go</span>${done ? "" : `<span><b class="num">${fmt(p.extraNeeded)}</b> extra a month needed</span><span>At your pace: <b>${p.atPace.doneYm ? esc(ymName(p.atPace.doneYm)) : "years"}</b></span>`}</div></div>
-    ${done ? "" : `<div><div class="legend" style="margin-top:0"><span><i style="background:var(--accent)"></i>Your debt</span><span><i style="background:var(--pear)"></i>Path to your goal</span></div><div class="chart">${goalChart(v, g, p)}</div></div>`}</div>`;
+    ${done ? "" : `<div><div class="legend" style="margin-top:0"><span><i style="background:var(--accent)"></i>Your debt</span><span><i style="background:var(--pear)"></i>Path to your goal</span></div><div class="chart"${pick(goalDetail(g, p))}>${goalChart(v, g, p)}</div></div>`}</div>`;
 }
 function tOverview(v) {
   const bal = balances(v), debt = debtNow(v, bal);
@@ -3330,6 +3441,18 @@ function tOverview(v) {
   const avgLeft = withIncome.length ? r2(sum(withIncome, (f) => f.income - f.spent) / withIncome.length) : 0;
   const best = withIncome.length ? months[leftovers.indexOf(Math.max(...leftovers))] : null;
   const since = months.length ? ymName(months[0]) : "";
+  const flowDetail = (i, j) => {
+    const ym = months[i], f = flows[i];
+    if (j === 0) return incomeDetail(v, ym, 2);
+    const list = v.txns.filter((t) => t.type === "expense" && t.date.startsWith(ym));
+    return { title: "Spending · " + ymName(ym), total: f.spent, rows: Object.entries(f.byCat).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]), txns: list.map(txLine), note: "Daily spending, bills, loan payments and work expenses. Housemates' shares come off the bill categories they paid for." };
+  };
+  const debtDetail = (i) => {
+    const p = hist[i];
+    if (i === hist.length - 1) return { title: "Debt today", total: debt.total, rows: [["Loans", debt.loans], ["Card balances", debt.cards]], note: "Loans and card balances as they are now." };
+    return { title: "Debt on " + dLabel(p.d), total: p.v, note: "Your total debt on the day it was last recorded." };
+  };
+  const allDetail = (c, items) => { const names = c.other ? cats.map((x) => x[0]).filter((k) => !items.some((it) => it.k === k)) : [c.k]; const rows = flows.map((f, i) => [ymName(months[i]), r2(sum(names, (n) => f.byCat[n] || 0))]).filter((x) => x[1] > 0); return { title: (c.other ? c.label : c.k) + " · all time", total: c.v, rows, note: c.other ? "The smaller categories folded into Other." : "Amounts by month." }; };
   const bRow = (label, val, cls, note) => `<div class="bal-row"><span>${label}${note ? `<span class="note"> · ${note}</span>` : ""}</span><span class="num ${cls || ""}">${fmt(val)}</span></div>`;
   const gs = v.settings.goals || [];
   const sb = gs.length ? spendBudget(v) : null; const wkDays = weekDays(0); const wkEl = daysBetween(wkDays[0], todayStr()) + 1;
@@ -3346,13 +3469,13 @@ function tOverview(v) {
   <section class="panel">
     <div class="phead"><h2>Income by month</h2><div class="legend" style="margin:0"><span><i style="background:var(--sal)"></i>Salary</span><span><i style="background:var(--oth)"></i>Other income</span></div></div>
     <p class="vizsum">All time: salary <b class="num">${fmt(salT)}</b> + other income <b class="num">${fmt(othTot)}</b>${nM ? ` · about <b class="num">${fmt(r2(inc / Math.max(1, withIncome.length)))}</b> a month` : ""}</p>
-    <div class="chart">${wideChart(nM, incomeChart(lbl, sal, oth, { hi: nM - 1, why, w: nM > 12 ? nM * 58 : window.innerWidth < 560 ? 0 : 1000, label: "Salary and other income by month, all time" }))}</div>
+    <div class="chart">${wideChart(nM, incomeChart(lbl, sal, oth, { hi: nM - 1, why, detail: (i, j) => incomeDetail(v, months[i], j), w: nM > 12 ? nM * 58 : window.innerWidth < 560 ? 0 : 1000, label: "Salary and other income by month, all time" }))}</div>
     ${oth[nM - 1] ? `<p class="note">Other income this month: ${esc(why[nM - 1])}.</p>` : ""}
   </section>
   <div class="pair">
       <section class="panel">
         <div class="phead"><h2>Income vs spending</h2><div class="legend"><span><i style="background:var(--income)"></i>In</span><span><i style="background:var(--porcelain)"></i>Out</span></div></div>
-        <div class="chart">${wideChart(nM, barChart(lbl, [{ name: "In", values: flows.map((f) => f.income), color: "var(--income)" }, { name: "Out", values: flows.map((f) => f.spent), color: "var(--porcelain)" }], { hi: nM - 1, h: 210, w: nM > 12 ? nM * 58 : 0, label: "Income and spending by month, all time" }))}</div>
+        <div class="chart">${wideChart(nM, barChart(lbl, [{ name: "In", values: flows.map((f) => f.income), color: "var(--income)" }, { name: "Out", values: flows.map((f) => f.spent), color: "var(--porcelain)" }], { detail: flowDetail, hi: nM - 1, h: 210, w: nM > 12 ? nM * 58 : 0, label: "Income and spending by month, all time" }))}</div>
         <div class="${nM > 12 ? "hscroll" : ""}"><div class="leftover-row" style="${nM > 6 ? `grid-template-columns:repeat(${nM},minmax(52px,1fr));` : ""}${nM > 12 ? `min-width:${nM * 58}px` : ""}">${months.map((m, i) => `<span><span class="note">${esc(lbl[i])}</span><b class="num ${leftovers[i] < 0 ? "neg" : leftovers[i] > 0 ? "pos" : ""}">${flows[i].income || flows[i].spent ? (leftovers[i] < 0 ? "−" : "+") + esc(MK.format(Math.abs(leftovers[i])).replace("₱", "")) : "—"}</b></span>`).join("")}</div></div>
         <p class="note" style="margin-top:8px">${withIncome.length ? `On average you keep <b class="${avgLeft < 0 ? "neg" : "pos"}">${fmt(avgLeft)}</b> a month.${best ? ` Your best month was ${esc(ymName(best))} (${fmt(Math.max(...leftovers))} kept).` : ""}` : "Log paydays to see what you keep each month."}</p>
       </section>
@@ -3360,7 +3483,7 @@ function tOverview(v) {
         <div class="phead"><h2>Debt</h2><span class="eyebrow">Loans + card balances</span></div>
         <div class="debt-top"><div><span class="eyebrow">Total owed</span><div class="big-fig neg">${fmt(debt.total)}</div><span class="note">${fmt(debt.loans)} loans · ${fmt(debt.cards)} cards</span></div>
         <div><span class="eyebrow">Loans end</span><div class="big-fig">${ends.length ? esc(ymName(ymOf(ends[ends.length - 1]), { month: "short", year: "numeric" })) : "—"}</div><span class="note">${ends.length ? "if you add no new ones" : "No active loans"}</span></div></div>
-        <div class="chart">${lineChart(hist, { color: "var(--expense)", label: "Total debt over time", endLabel: MK.format(debt.total), h: 230 })}</div>
+        <div class="chart">${lineChart(hist, { detail: debtDetail, color: "var(--expense)", label: "Total debt over time", endLabel: MK.format(debt.total), h: 230 })}</div>
       </section>
   </div>
   <section class="panel">
@@ -3373,7 +3496,7 @@ function tOverview(v) {
           if (rest.length > 1) items = keep.concat([{ k: "__other", label: "Other (" + rest.length + ")", v: r2(sum(rest, (r) => r.v)), other: true }]);
           const top = cats[0];
           return `<p class="vizsum"><b>${esc(top[0])}</b> is your biggest expense: ${fmt(top[1])}, ${Math.round((top[1] / catTot) * 100)}% of ${fmt(catTot)} spent since ${esc(since)}.</p>
-          <div class="chart">${treemap(items, { w: 1000, h: 340, still: true, label: "All-time spending by category" })}</div>
+          <div class="chart">${treemap(items, { w: 1000, h: 340, still: true, detail: (c) => allDetail(c, items), label: "All-time spending by category" })}</div>
           ${rest.length > 1 ? `<p class="note">Other: ${esc(rest.map((r) => r.label + " " + fmt(r.v)).join(", "))}.</p>` : ""}`;
         })()}
       </section>
@@ -3409,6 +3532,7 @@ async function recordDebt() {
 
 /* ============ events ============ */
 document.addEventListener("click", async (e) => {
+  const pk = e.target.closest("[data-pick]"); if (pk && PICKS.has(pk.dataset.pick)) { showBreakdown(PICKS.get(pk.dataset.pick)); return; }
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act, v = V(), id = el.dataset.id;
   const need = { pay: 1, newbill: 1, managebills: 1, editbill: 1, newloan: 1, editloan: 1, loanpay: 1, newsalary: 1, newincome: 1, editsalary: 1, editincome: 1, newperson: 1, editperson: 1, pentry: 1, newutil: 1, editutil: 1, mates: 1, newacct: 1, editacct: 1, edittx: 1 };
@@ -3437,7 +3561,7 @@ document.addEventListener("click", async (e) => {
     case "regowed": { const p = v.people.find((x) => (x.entries || []).some((e) => e.id === id)); if (p) { const e = p.entries.find((x) => x.id === id); sheetPEntryEdit(v, p, e); } break; }
     case "wkprev": S.dayWk = (S.dayWk || 0) - 1; render(); break;
     case "wknext": S.dayWk = Math.min(0, (S.dayWk || 0) + 1); render(); break;
-    case "daycat": S.dayFilter = S.dayFilter === el.dataset.cat ? null : el.dataset.cat; render(); if (S.dayFilter) { const l = $("spendLog"); if (l) l.scrollIntoView({ behavior: "smooth", block: "start" }); } break;
+    case "daycat": closeSheet(); S.dayFilter = S.dayFilter === el.dataset.cat ? null : el.dataset.cat; render(); if (S.dayFilter) { const l = $("spendLog"); if (l) l.scrollIntoView({ behavior: "smooth", block: "start" }); } break;
     case "dayclear": S.dayFilter = null; render(); break;
     case "sheetdel": if (sheetDelete) armDelete(sheetDelete); break;
     case "pay": sheetPay(v, el.dataset.kind, id, el.dataset.period); break;
